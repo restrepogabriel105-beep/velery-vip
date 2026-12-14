@@ -1,0 +1,339 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VELERY VIP</title>
+
+<style>
+/* CONFIGURACIÓN VISUAL */
+:root {
+  --fondo: #72d99c;
+  --verde: #159568;
+  --blanco: #ffffff;
+  --texto: #26352e;
+  --borde: #e4e9e6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 25px 14px;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #56cb88, #a1edbd);
+  color: var(--texto);
+}
+
+.container {
+  max-width: 560px;
+  margin: auto;
+}
+
+.panel {
+  background: var(--blanco);
+  border-radius: 13px;
+  padding: 23px;
+  margin-bottom: 18px;
+  box-shadow: 0 5px 22px #145c3c18;
+}
+
+.header {
+  text-align: center;
+  color: white;
+  margin-bottom: 25px;
+}
+
+.header h1 {
+  font-size: 28px;
+  letter-spacing: 3px;
+  margin-bottom: 8px;
+}
+
+.header p {
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+h2 {
+  font-size: 19px;
+  margin-top: 0;
+}
+
+.muted {
+  color: #7b8981;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.question-summary {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--borde);
+  font-size: 14px;
+}
+
+.question {
+  margin-bottom: 22px;
+}
+
+.question label {
+  display: block;
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 9px;
+}
+
+textarea {
+  width: 100%;
+  min-height: 85px;
+  padding: 13px;
+  border: 1px solid #dce4df;
+  border-radius: 8px;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  resize: vertical;
+}
+
+textarea:focus {
+  outline: none;
+  border-color: var(--verde);
+}
+
+.notice {
+  background: #f1f8f4;
+  border-radius: 8px;
+  padding: 13px;
+  font-size: 12px;
+  line-height: 1.5;
+  margin-bottom: 18px;
+}
+
+.consent {
+  display: flex;
+  gap: 9px;
+  font-size: 12px;
+  line-height: 1.5;
+  margin-bottom: 20px;
+}
+
+button {
+  width: 100%;
+  background: var(--verde);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 17px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .6;
+}
+
+.summary-box {
+  background: #f5f8f6;
+  border-radius: 9px;
+  padding: 16px;
+}
+
+.status {
+  color: var(--verde);
+  font-size: 13px;
+  font-weight: bold;
+}
+
+#mensaje {
+  text-align: center;
+  font-size: 14px;
+  font-weight: bold;
+  margin-top: 15px;
+}
+
+.footer {
+  color: white;
+  text-align: center;
+  font-size: 12px;
+  margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header class="header">
+  <h1 id="titulo"></h1>
+  <p id="subtitulo"></p>
+</header>
+
+<!-- PANEL 1: RESUMEN -->
+<section class="panel">
+  <h2>Resumen del formulario</h2>
+  <p class="muted">Completa las cinco preguntas para enviar tu participación.</p>
+  <div id="listaPreguntas"></div>
+</section>
+
+<!-- PANEL 2: PREGUNTAS -->
+<section class="panel">
+  <h2>Información del participante</h2>
+  <p class="muted">Responde cada pregunta en los siguientes espacios.</p>
+  <form id="formulario">
+    <div id="campos"></div>
+
+    <div class="notice">
+      Tus respuestas se compartirán con el administrador
+      mediante Telegram para su revisión y evaluación.
+    </div>
+
+    <label class="consent">
+      <input type="checkbox" id="autorizacion" required>
+      <span>Autorizo el envío de mis respuestas al administrador para su evaluación.</span>
+    </label>
+  </form>
+</section>
+
+<!-- PANEL 3: ENVÍO -->
+<section class="panel">
+  <h2>Finalizar formulario</h2>
+
+  <div class="summary-box">
+    <p class="muted">Preguntas del formulario</p>
+    <h2>5 respuestas</h2>
+    <p class="status" id="estado">Pendiente de completar</p>
+  </div>
+
+  <button type="submit" form="formulario" id="boton">
+    ENVIAR
+  </button>
+
+  <p id="mensaje" aria-live="polite"></p>
+</section>
+
+<footer class="footer">
+  VELERY VIP
+</footer>
+
+</div>
+
+<script>
+// ==================================
+// CONFIGURACIÓN: EDITA AQUÍ LA PÁGINA
+// ==================================
+
+const CONFIG = {
+  titulo: "VELERY VIP",
+  subtitulo: "FORMULARIO DE PARTICIPACIÓN",
+
+  boton: "ENVIAR",
+
+  mensajeExito: "¡Respuesta enviada correctamente!",
+
+  preguntas: [
+    "¿Cómo te llamas?",
+    "¿Qué te interesa de este proyecto?",
+    "¿Qué experiencia tienes?",
+    "¿Cuáles son tus objetivos?",
+    "¿Por qué deberíamos seleccionarte?"
+  ]
+};
+
+// ==================================
+// NO NECESITAS EDITAR LO QUE SIGUE
+// ==================================
+
+document.getElementById("titulo").textContent = CONFIG.titulo;
+document.getElementById("subtitulo").textContent = CONFIG.subtitulo;
+document.getElementById("boton").textContent = CONFIG.boton;
+
+const campos = document.getElementById("campos");
+const lista = document.getElementById("listaPreguntas");
+
+CONFIG.preguntas.forEach((pregunta, i) => {
+  const bloque = document.createElement("div");
+  bloque.className = "question";
+
+  const label = document.createElement("label");
+  label.htmlFor = "respuesta" + i;
+  label.textContent = "Pregunta " + (i + 1) + ": " + pregunta;
+
+  const textarea = document.createElement("textarea");
+  textarea.id = "respuesta" + i;
+  textarea.required = true;
+  textarea.maxLength = 1000;
+  textarea.placeholder = "Escribe tu respuesta aquí...";
+
+  bloque.append(label, textarea);
+  campos.appendChild(bloque);
+
+  const resumen = document.createElement("div");
+  resumen.className = "question-summary";
+  resumen.innerHTML =
+    "<span>Pregunta " + (i + 1) + "</span><span>Respuesta libre</span>";
+
+  lista.appendChild(resumen);
+});
+
+const formulario = document.getElementById("formulario");
+const boton = document.getElementById("boton");
+const mensaje = document.getElementById("mensaje");
+
+formulario.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const respuestas = CONFIG.preguntas.map((_, i) =>
+    document.getElementById("respuesta" + i).value.trim()
+  );
+
+  if (respuestas.some(r => !r)) {
+    mensaje.textContent = "Completa todas las preguntas.";
+    mensaje.style.color = "#c0392b";
+    return;
+  }
+
+  if (!document.getElementById("autorizacion").checked) {
+    mensaje.textContent = "Necesitas autorizar el envío.";
+    mensaje.style.color = "#c0392b";
+    return;
+  }
+
+  boton.disabled = true;
+  boton.textContent = "ENVIANDO...";
+  mensaje.textContent = "";
+
+  try {
+    const respuesta = await fetch("/enviar", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({respuestas})
+    });
+
+    if (!respuesta.ok) throw new Error("Error de envío");
+
+    mensaje.textContent = CONFIG.mensajeExito;
+    mensaje.style.color = "#159568";
+
+    document.getElementById("estado").textContent = "Enviado correctamente";
+    formulario.reset();
+
+alert(CONFIG.mensajeExito);
+location.reload();
+
+  } catch (error) {
+    mensaje.textContent = "No se pudo enviar. Inténtalo nuevamente.";
+    mensaje.style.color = "#c0392b";
+  }
+
+  boton.disabled = false;
+  boton.textContent = CONFIG.boton;
+});
+</script>
+</body>
+</html>
+
